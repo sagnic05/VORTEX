@@ -1,0 +1,13 @@
+button { transition: transform 0.12s, opacity 0.2s, border-color 0.2s, background-color 0.2s; }
+button:active:not(:disabled) { transform: scale(0.95); }
+.card:hover { transform: translateY(-3px); }
+.icon[data-tip]::after { transition: opacity 0.18s, translate 0.18s; }
+.icon:hover::after { translate: -50% 0; }
+#topbar .icon:hover::after { translate: 0 0; }
+#intro { transition: opacity 0.5s; }
+#intro .title { transition: opacity 0.7s, transform 0.7s; }
+.toast { animation: rise 0.25s ease-out; }
+dialog[open], details[open] > :not(summary) { animation: rise 0.22s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+body.calm *, body.calm *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }

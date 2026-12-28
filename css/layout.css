@@ -1,0 +1,41 @@
+body {
+  display: grid; height: 100dvh;
+  grid-template: 'top top top' 52px 'dock stage inspector' minmax(0, 1fr) 'bar bar bar' auto / 280px minmax(0, 1fr) 250px;
+}
+body.no-dock { grid-template-columns: 0 minmax(0, 1fr) 250px; }
+body.no-inspector { grid-template-columns: 280px minmax(0, 1fr) 0; }
+body.no-dock.no-inspector { grid-template-columns: 0 minmax(0, 1fr) 0; }
+body.no-dock #dock, body.no-inspector #inspector { visibility: hidden; }
+
+#topbar { grid-area: top; display: flex; align-items: center; gap: 12px; padding: 0 12px; background: var(--space); border-bottom: 1px solid var(--line); min-width: 0; }
+#topbar h1 { font-size: 15px; font-weight: 600; letter-spacing: 0.42em; }
+#topbar nav { margin-left: auto; display: flex; gap: 4px; }
+#scene-name { background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 4px 8px; color: var(--lavender); min-width: 0; width: 220px; border-left-color: var(--line); }
+#scene-name:hover, #scene-name:focus { border-color: var(--line); }
+#state { color: var(--pink); white-space: nowrap; }
+#state.paused { color: var(--muted); }
+#fps { font-family: var(--mono); color: var(--muted); white-space: nowrap; }
+
+#dock, #inspector { overflow-y: auto; overflow-x: hidden; min-width: 0; padding: 12px; background: var(--surface); scrollbar-width: thin; scrollbar-color: var(--reactor) transparent; }
+#dock { grid-area: dock; border-right: 1px solid var(--line); }
+#inspector { grid-area: inspector; border-left: 1px solid var(--line); }
+
+#stage { grid-area: stage; position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+#sim { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#sim:focus-visible { outline-offset: -3px; }
+
+#challenge { position: absolute; top: 10px; right: 10px; width: min(300px, calc(100% - 20px)); max-height: calc(100% - 20px); overflow: auto; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-top-color: var(--magenta); border-radius: 10px; }
+
+#toolbar { grid-area: bar; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; padding: 8px 12px; background: var(--space); border-top: 1px solid var(--line); }
+#toolbar .buttons { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.sep { width: 1px; height: 22px; background: var(--line); margin: 0 6px; }
+.timeline { display: flex; align-items: center; gap: 10px; }
+#clock { font-family: var(--mono); color: var(--lavender); min-width: 56px; }
+.track { width: 120px; height: 8px; border: 1px solid var(--line); background: repeating-linear-gradient(90deg, transparent 0 11px, var(--line) 11px 12px); overflow: hidden; }
+#progress { display: block; height: 100%; background: linear-gradient(90deg, var(--ultra), var(--magenta)); transform-origin: left; transform: scaleX(0); }
+#mobile-tool { display: none; }
+
+body.presenting { grid-template: 'stage' 100% / 100%; }
+body.presenting > :is(#topbar, #dock, #inspector, #toolbar), body.presenting #challenge, body.presenting #toasts { display: none; }
+#exit-presentation { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px; opacity: 0.45; z-index: 20; }
+#exit-presentation:hover, #exit-presentation:focus-visible { opacity: 1; }

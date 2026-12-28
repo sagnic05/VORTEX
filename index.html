@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09070F">
+  <title>VORTEX — Interactive Physics Playground</title>
+  <meta name="description" content="Manipulate the invisible. A real-time particle physics sandbox built with vanilla JavaScript and Canvas 2D.">
+  <meta property="og:title" content="VORTEX — Interactive Physics Playground">
+  <meta property="og:description" content="Manipulate the invisible.">
+  <meta property="og:image" content="assets/social-preview.svg">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <noscript>VORTEX needs JavaScript to run its physics engine.</noscript>
+  <div id="intro" hidden>
+    <canvas aria-hidden="true"></canvas>
+    <div class="title"><img src="assets/logo.svg" alt="" width="72" height="72"><h2>VORTEX</h2><p>Manipulate the invisible.</p></div>
+    <button type="button">Skip intro</button>
+  </div>
+
+  <header id="topbar">
+    <button type="button" class="icon" data-panel="dock" aria-label="Toggle control dock" aria-controls="dock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <img src="assets/logo.svg" alt="VORTEX logo" width="28" height="28">
+    <h1>VORTEX</h1>
+    <input id="scene-name" aria-label="Experiment name" maxlength="60" spellcheck="false">
+    <span id="state" role="status">● Running</span>
+    <span id="fps">— FPS</span>
+    <nav aria-label="Application">
+      <button type="button" id="present" class="icon" aria-label="Presentation mode (H)" data-tip="Presentation mode (H)" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3zM8 21h8M12 17v4"/></svg></button>
+      <button type="button" id="help" class="icon" aria-label="Keyboard shortcuts (?)" data-tip="Keyboard shortcuts (?)" ><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17v.5"/></svg></button>
+      <button type="button" id="fullscreen" class="icon" aria-label="Fullscreen (F)" data-tip="Fullscreen (F)" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5"/></svg></button>
+      <button type="button" id="settings-button" class="icon" aria-label="Settings" data-tip="Settings" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h4m4 0h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+      <button type="button" class="icon" data-panel="inspector" aria-label="Toggle inspector" aria-controls="inspector"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM15 4v16"/></svg></button>
+    </nav>
+  </header>
+
+  <aside id="dock" aria-label="Controls">
+    <div class="pair"><button type="button" id="presets-button">Environments</button><button type="button" id="challenges-button">Challenges</button></div>
+    <details open><summary>Interaction tools</summary>
+      <div id="tool-grid" role="toolbar" aria-label="Tools"></div>
+      <h3 id="tool-name"></h3><p id="tool-hint" class="muted"></p>
+      <div id="tool-params"></div>
+    </details>
+    <details><summary>Gravity</summary><div id="gravity-controls"></div></details>
+    <details><summary>Magnetic &amp; vortex</summary><div id="field-controls"></div></details>
+    <details><summary>Motion &amp; boundaries</summary><div id="motion-controls"></div>
+      <label class="check"><input type="checkbox" id="collisions" checked>Particle collisions</label></details>
+    <details><summary>Particles</summary><div id="count-presets" class="chips"></div><div id="particle-controls"></div></details>
+    <details><summary>Materials</summary><div id="material-picker"></div><div id="material-controls"></div></details>
+    <button type="button" id="reset-physics" class="wide">Reset physics settings</button>
+  </aside>
+
+  <main id="stage">
+    <canvas id="sim" tabindex="0" aria-label="Particle simulation. Choose a tool, then click or drag. Keyboard: arrow keys move the cursor and Enter applies the tool."></canvas>
+    <section id="challenge" hidden aria-label="Active challenge">
+      <h2 id="challenge-title"></h2><p id="challenge-text"></p>
+      <progress id="challenge-bar" max="1" value="0" aria-label="Challenge progress"></progress>
+      <p><span id="challenge-status" role="status"></span> <span id="challenge-hold"></span></p>
+      <p class="muted" id="challenge-best"></p>
+      <div class="pair"><button type="button" id="challenge-restart">Restart</button><button type="button" id="challenge-exit">Exit</button></div>
+    </section>
+  </main>
+
+  <aside id="inspector" aria-label="Inspector">
+    <h2>Telemetry</h2><dl id="stats"></dl>
+    <h2>Selection</h2><p id="nothing" class="muted">Use the Inspector tool (I) to select a particle, field or wall.</p>
+    <dl id="details"></dl><div id="editor"></div>
+    <p class="muted note">Forces are simplified, game-style approximations, not a scientific model.</p>
+  </aside>
+
+  <footer id="toolbar" aria-label="Simulation controls">
+    <button type="button" id="mobile-tool" data-panel="dock" aria-label="Open tool drawer"></button>
+    <div class="buttons"><button type="button" id="play" class="icon" aria-label="Play" data-tip="Play" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button><button type="button" id="pause" class="icon" aria-label="Pause" data-tip="Pause" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M16 4v16"/></svg></button><button type="button" id="step" class="icon" aria-label="Single step" data-tip="Single step" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l10 8-10 8zM19 4v16"/></svg></button><button type="button" id="reset" class="icon" aria-label="Reset scene" data-tip="Reset scene" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 108-8H7m3-3L7 4l3 3"/></svg></button><span class="sep"></span><button type="button" id="clear" class="icon" aria-label="Clear particles" data-tip="Clear particles" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><button type="button" id="random" class="icon" aria-label="Randomise" data-tip="Randomise" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l10 12h4m-3-3l3 3-3 3M3 18h4l3-4m4-4l3-4h4m-3-3l3 3-3 3"/></svg></button><button type="button" id="shot" class="icon" aria-label="Screenshot PNG" data-tip="Screenshot PNG" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button><span class="sep"></span><button type="button" id="save" class="icon" aria-label="Save scene" data-tip="Save scene" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13l3 3v13H4zM8 4v5h8V4M8 20v-6h8v6"/></svg></button><button type="button" id="load" class="icon" aria-label="Load scene" data-tip="Load scene" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg></button><button type="button" id="export" class="icon" aria-label="Export JSON" data-tip="Export JSON" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4l4-4 4 4M4 14v6h16v-6"/></svg></button><button type="button" id="import" class="icon" aria-label="Import JSON" data-tip="Import JSON" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4l4 4 4-4M4 14v6h16v-6"/></svg></button></div>
+    <div class="timeline"><div id="speeds" class="chips" role="group" aria-label="Simulation speed"></div><output id="clock" aria-label="Elapsed simulation time">00:00.0</output><span class="track" aria-hidden="true"><span id="progress"></span></span></div>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </footer>
+
+  <button type="button" id="exit-presentation" hidden>Exit presentation (H)</button>
+  <div id="toasts" role="status" aria-live="polite"></div>
+<dialog id="presets" class="large" aria-labelledby="presets-h"><header><h2 id="presets-h">Environments</h2><button type="button" data-close aria-label="Close">✕</button></header><div id="preset-list" class="cards"></div></dialog>
+<dialog id="challenges" class="large" aria-labelledby="challenges-h"><header><h2 id="challenges-h">Experiment challenges</h2><button type="button" data-close aria-label="Close">✕</button></header><div id="challenge-list" class="cards"></div></dialog>
+<dialog id="scenes" class="" aria-labelledby="scenes-h"><header><h2 id="scenes-h">Saved scenes</h2><button type="button" data-close aria-label="Close">✕</button></header><ul id="scene-list"></ul></dialog>
+<dialog id="settings" class="" aria-labelledby="settings-h"><header><h2 id="settings-h">Settings</h2><button type="button" data-close aria-label="Close">✕</button></header><div id="settings-body"></div><div class="stack"><button type="button" id="replay">Replay intro</button><button type="button" id="restore">Restore defaults</button><button type="button" id="clear-scenes">Clear saved scenes</button><button type="button" id="clear-data" class="danger">Clear all application data</button></div></dialog>
+<dialog id="shortcuts" class="" aria-labelledby="shortcuts-h"><header><h2 id="shortcuts-h">Keyboard shortcuts</h2><button type="button" data-close aria-label="Close">✕</button></header><dl id="shortcut-list"></dl></dialog>
+<dialog id="confirm" aria-label="Confirmation"><form method="dialog"><p></p><div class="pair"><button value="cancel" autofocus>Cancel</button><button value="ok" class="danger">Confirm</button></div></form></dialog>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

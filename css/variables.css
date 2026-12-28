@@ -1,0 +1,7 @@
+:root {
+  --void: #09070F; --space: #10091C; --reactor: #25113D; --magenta: #FF007F; --ultra: #8B00FF;
+  --pink: #FF66CC; --lavender: #C4A1FF; --white: #F5EFFF; --muted: #A99BB9;
+  --line: rgba(196, 161, 255, 0.18); --surface: rgba(16, 9, 28, 0.94);
+  --sans: 'Segoe UI', system-ui, -apple-system, sans-serif; --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color-scheme: dark;
+}
